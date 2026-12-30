@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Palworld: Wild Frontier</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;font-family:Trebuchet MS,Arial,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}.ui{position:absolute;inset:0;pointer-events:none;color:white;text-shadow:0 2px 3px #000}.top{position:absolute;top:18px;left:20px;display:flex;gap:10px}.stat{height:42px;min-width:180px;background:linear-gradient(90deg,#15253be8,#203952e8);border:2px solid #a9d4cf;border-radius:8px;padding:6px 12px;display:flex;align-items:center;gap:9px;font-weight:bold}.bar{flex:1;height:8px;background:#0a1018;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb12b,#ffd66b)}.bar.hp i{background:linear-gradient(90deg,#ef5555,#ff9a78)}
+.quest{position:absolute;right:18px;top:18px;width:260px;background:#10203acc;border:2px solid #8bb3b1;border-radius:10px;padding:12px}.quest b{color:#ffd56a}.cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}.cross:before,.cross:after{content:"";position:absolute;background:#fff9;border-radius:3px}.cross:before{width:18px;height:3px;top:7.5px}.cross:after{height:18px;width:3px;left:7.5px}
+.bottom{position:absolute;left:18px;bottom:18px;display:flex;align-items:flex-end;gap:14px}.palm{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a9bda2 0 8%,#5f785c 9% 20%,#263c35 21% 65%,#152422 66%);border:3px solid #b4d0b2;display:flex;align-items:center;justify-content:center;font-size:35px}.hotbar{display:flex;gap:7px}.slot{width:58px;height:58px;background:#16283bd9;border:2px solid #718b96;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative}.slot.selected{border-color:#ffd56a;box-shadow:0 0 12px #ffd56a99}.slot span{position:absolute;left:5px;top:2px;font-size:11px;color:#ddd}.actions{position:absolute;right:18px;bottom:18px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}.prompt{background:#10203ada;border:1px solid #91aaa8;padding:7px 10px;border-radius:6px}.prompt kbd{color:#ffd56a;margin-right:5px}
+.hpbar{position:absolute;left:50%;top:76%;transform:translateX(-50%);width:220px;text-align:center}.hpbar label{display:block;font-size:15px;font-weight:bold}.hpbar .bar{width:220px;height:12px;margin-top:4px;border:2px solid #111;background:#321d24}.pause{position:absolute;inset:0;background:#09101dc9;display:none;align-items:center;justify-content:center;pointer-events:auto}.card{width:min(420px,88vw);background:linear-gradient(145deg,#1c3446,#102031);border:3px solid #91b5af;border-radius:14px;text-align:center;padding:24px}.card h1{color:#ffd56a;margin:0 0 8px}.card button{pointer-events:auto;width:160px;margin:8px;padding:12px;border:0;border-radius:7px;background:#d2a64a;color:#17202a;font-weight:bold;font-size:16px}.damage{position:absolute;font-weight:bold;font-size:24px;color:#ffdb65;text-shadow:0 3px #6d2d25;animation:pop .8s forwards}@keyframes pop{to{transform:translateY(-60px);opacity:0}}.mobile{display:none;pointer-events:auto}.stick{position:absolute;left:22px;bottom:110px;width:128px;height:128px;border-radius:50%;background:#a0bec020;border:2px solid #c1d8d566}.stick i{position:absolute;width:52px;height:52px;left:38px;top:38px;border-radius:50%;background:#b9d1d0aa}.mbtn{position:absolute;width:58px;height:58px;border-radius:50%;background:#b9d1d0aa;border:2px solid #e2eeee;font-size:22px;color:white;text-align:center;line-height:54px}.mbtn.attack{right:28px;bottom:145px}.mbtn.catch{right:104px;bottom:82px}.mbtn.jump{right:30px;bottom:58px}
+@media(max-width:760px),(pointer:coarse){.quest{width:210px;top:10px;right:8px;font-size:12px}.top{top:8px;left:8px}.stat{height:36px;min-width:120px;font-size:12px}.bottom{bottom:8px}.palm{width:58px;height:58px}.hotbar{display:none}.actions{display:none}.mobile{display:block}.cross{display:none}.hpbar{top:58%}.top .stat:nth-child(n+2){display:none}}
+</style>
+</head><body>
+<canvas id="c"></canvas><div class="ui">
+ <div class="top"><div class="stat">Lv. 7 <div><div>🌿 <span id="level">EXP</span></div><div class="bar"><i id="exp" style="width:54%"></i></div></div></div><div class="stat">❤ <div class="bar hp"><i id="playerhp" style="width:100%"></i></div></div><div class="stat" style="min-width:130px">◷ 08:42</div></div>
+ <div class="quest"><b>◆ FRONTIER JOURNAL</b><div style="margin-top:7px">Catch a wild Sparkling Paca</div><div id="qtext" style="color:#9fc7bc;margin-top:5px">0 / 1 captured</div></div><div class="cross"></div>
+ <div class="bottom"><div class="palm">🦊</div><div class="hotbar"><div class="slot selected"><span>1</span>⚔️</div><div class="slot"><span>2</span>⚪</div><div class="slot"><span>3</span>🧪</div><div class="slot"><span>4</span>🔥</div><div class="slot"><span>5</span>🪓</div></div></div>
+ <div class="actions"><div class="prompt"><kbd>E</kbd> Dismount</div><div class="prompt"><kbd>Q</kbd> Release Pal</div></div>
+ <div class="hpbar"><label id="enemyName">Wild Paca</label><div class="bar hp"><i id="enemyhp" style="width:100%"></i></div></div>
+ <div class="pause" id="pause"><div class="card"><h1>PAUSED</h1><p>Wild Frontier</p><button id="resume">RESUME</button><br><button id="restart">NEW JOURNEY</button></div></div>
+ <div class="mobile"><div class="stick" id="stick"><i id="knob"></i></div><div class="mbtn attack" id="attack">⚔</div><div class="mbtn catch" id="catch">⚪</div><div class="mbtn jump" id="jump">↑</div></div>
+</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const keys={};let pointerX=0,pointerY=0,mouse=false,gameOver=false,caught=false,shake=0;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='Escape')togglePause();if(e.key===' '||e.key==='q')attack();if(e.key==='e')catchPal();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);c.addEventListener('pointerdown',e=>{mouse=true;pointerX=e.clientX-W/2;pointerY=e.clientY-H/2;attack()});addEventListener('pointerup',()=>mouse=false);c.addEventListener('mousemove',e=>{pointerX=e.clientX-W/2;pointerY=e.clientY-H/2});
+let pl={x:0,z:0,y:0,rot:0,hp:100};let foe={x:8,z:-12,hp:100};let balls=[];let particles=[];
+function togglePause(){let p=document.getElementById('pause');p.style.display=p.style.display==='flex'?'none':'flex'}document.getElementById('resume').onclick=togglePause;document.getElementById('restart').onclick=()=>location.reload();
+function attack(){if(document.getElementById('pause').style.display==='flex')return;let d=Math.hypot(foe.x-pl.x,foe.z-pl.z);if(d<12){foe.hp=Math.max(0,foe.hp-7);shake=4;hitFx((W/2)+foe.x*12,(H/2)+foe.z*10)}}
+function catchPal(){let d=Math.hypot(foe.x-pl.x,foe.z-pl.z);if(d<10){balls.push({x:pl.x,z:pl.z,vx:(foe.x-pl.x)*.1,vz:(foe.z-pl.z)*.1,t:0});}}
+function hitFx(px,py){for(let i=0;i<8;i++)particles.push({x:px,y:py,vx:(Math.random-.5)*80,vy:-30-Math.random()*50,t:0});let d=document.createElement('div');d.className='damage';d.textContent='-7';d.style.left=(50+Math.random()*8)+'%';d.style.top='65%';document.body.appendChild(d);setTimeout(()=>d.remove(),800)}
+function update(dt){let ax=(keys.d?1:0)-(keys.a?1:0),az=(keys.s?1:0)-(keys.w?1:0);if(mouse){ax+=pointerX/300;az+=pointerY/300}ax=Math.max(-1,Math.min(1,ax));az=Math.max(-1,Math.min(1,az));let len=Math.hypot(ax,az)||1;pl.x+=ax/len*5*dt;pl.z+=az/len*5*dt;if(ax||az)pl.rot=Math.atan2(ax,az);pl.x=Math.max(-24,Math.min(24,pl.x));pl.z=Math.max(-24,Math.min(24,pl.z));
+ let dx=pl.x-foe.x,dz=pl.z-foe.z,dist=Math.hypot(dx,dz);if(dist>7){foe.x+=dx/dist*1.2*dt;foe.z+=dz/dist*1.2*dt}else if(dist<6){pl.hp=Math.max(0,pl.hp-6*dt)}
+ if(foe.hp<=0){foe.x=20+(Math.random()-1)*20;foe.z=-20-Math.random()*10;foe.hp=100}
+ balls.forEach(b=>{b.t+=dt;b.x+=b.vx;b.z+=b.vz;if(b.t>.35&&Math.hypot(b.x-foe.x,b.z-foe.z)<2&&!caught&&foe.hp<55){caught=true;document.getElementById('qtext').textContent='1 / 1 captured';document.getElementById('enemyName').textContent='Captured!';setTimeout(()=>document.getElementById('enemyName').textContent='Wild Paca',2000)}});balls=balls.filter(b=>b.t<2);particles=particles.filter(p=>(p.t+=dt)<.8);
+ document.getElementById('enemyhp').style.width=foe.hp+'%';document.getElementById('playerhp').style.width=pl.hp+'%';document.getElementById('exp').style.width=(54+(caught?20:0))+'%';}
+function project(wx,wz){let cx=W/2+(wx-pl.x)*18,cy=H*.58+(wz-pl.z)*18-pl.y*18;return[cx,cy]}
+function poly(p,fill,stroke){x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fillStyle=fill;x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke()}}
+function drawCreature(cx,cy,scale,enemy){x.save();x.translate(cx,cy);x.scale(scale,scale);let t=performance.now()/500;let bob=Math.sin(t+(enemy?2:0))*3;
+ // shadow
+ x.fillStyle='#15231b66';x.beginPath();x.ellipse(0,52,34,10,0,0,Math.PI*2);x.fill();
+ x.translate(0,bob); // body
+ poly([[-28,8],[28,8],[22,44],[-22,44]],enemy?'#53cfa1':'#a8c39b');poly([[-22,30],[-44,18],[-38,50],[-18,46]],enemy?'#46b68d':'#829b78');poly([[22,30],[44,18],[38,50],[18,46]],enemy?'#46b68d':'#829b78');
+ // head
+ poly([[-25,-20],[25,-20],[32,10],[20,28],[-20,28],[-32,10]],enemy?'#77e2bc':'#d1bd8c');
+ poly([[-20,-20],[-30,-42],[-10,-25]],enemy?'#77e2bc':'#d1bd8c');poly([[20,-20],[30,-42],[10,-25]],enemy?'#77e2bc':'#d1bd8c');
+ x.fillStyle='#172326';x.beginPath();x.arc(-10,-4,5,0,7);x.arc(10,-4,5,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(-8,-6,2,0,7);x.arc(12,-6,2,0,7);x.fill();x.fillStyle='#6a342e';x.beginPath();x.ellipse(0,8,6,4,0,0,7);x.fill();
+ if(enemy){x.strokeStyle='#ffe17a';x.lineWidth=3;x.beginPath();x.moveTo(-20,-28);x.lineTo(-28,-42);x.moveTo(20,-28);x.lineTo(28,-42);x.stroke()}x.restore()}
+function draw(){let sx=(Math.random-.5)*shake;shake*=.85;x.save();x.translate(sx,0);
+ // sky
+ let sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#70c6de');sky.addColorStop(.55,'#c8e6c8');sky.addColorStop(1,'#7d9e63');x.fillStyle=sky;x.fillRect(-10,-10,W+20,H+20);
+ // sun
+ x.fillStyle='#fff4b8';x.beginPath();x.arc(W*.78,H*.15,48,0,7);x.fill();
+ // distant mountains
+ poly([[0,H*.55],[W*.12,H*.34],[W*.23,H*.55]],'#557a78');poly([[W*.16,H*.55],[W*.34,H*.28],[W*.48,H*.55]],'#668f78');poly([[W*.62,H*.55],[W*.78,H*.31],[W*.94,H*.55]],'#557a78');
+ // ground
+ let g=x.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'#75a85c');g.addColorStop(1,'#3f703c');x.fillStyle=g;x.beginPath();x.moveTo(0,H*.45);x.lineTo(W,H*.45);x.lineTo(W,H);x.lineTo(0,H);x.fill();
+ // perspective grid/terrain patches
+ for(let i=-30;i<31;i+=3){for(let j=-30;j<31;j+=3){let [px,py]=project(i,j);if(px>-30&&px<W+30&&py>-20&&py<H+30){let n=(i*17+j*31)%11;x.fillStyle=n>5?'#79b05a':'#6ba150';x.beginPath();x.ellipse(px,py,14,5,(i+j)*.1,0,7);x.fill()}}}
+ // trees, sorted approximate depth
+ let objs=[];for(let i=-22;i<=22;i+=7)for(let j=-24;j<20;j+=8)objs.push({x:i+(j%3)*1.5,z:j,t:'tree'});objs.push({x:foe.x,z:foe.z,t:'foe'}, {x:pl.x,z:pl.z,t:'pal'});objs.sort((a,b)=>(b.z-a.z));
+ objs.forEach(o=>{let [px,py]=project(o.x,o.z);if(o.t==='foe')drawCreature(px,py,1.05,true);else if(o.t==='pal')drawCreature(px,py,.82,false);else{let s=Math.max(.5,1-(py/H*.25));x.save();x.translate(px,py);x.scale(s,s);x.fillStyle='#493b2a';x.fillRect(-5,-30,10,42);x.fillStyle='#294b31';x.beginPath();x.arc(0,-38,25,0,7);x.fill();x.fillStyle='#3e7040';x.beginPath();x.arc(-18,-30,18,0,7);x.arc(18,-32,17,0,7);x.fill();x.restore()}});
+ balls.forEach(b=>{let [px,py]=project(b.x,b.z);x.fillStyle='#ece7dc';x.beginPath();x.arc(px,py-5-Math.sin(b.t*10)*4,8,0,7);x.fill();x.fillStyle='#e48a52';x.beginPath();x.arc(px,py-5-Math.sin(b.t*10)*4,8,Math.PI,Math.PI*2);x.fill()});particles.forEach(p=>{p.x+=p.vx*.016;p.y+=p.vy*.016;p.vy+=180*.016;x.fillStyle='#ffe066';x.fillRect(p.x,p.y,5,5)});x.restore();}
+let last=performance.now();function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;if(document.getElementById('pause').style.display!=='flex')update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+// touch joystick
+let stick=document.getElementById('stick'),knob=document.getElementById('knob'),sid=null;stick.addEventListener('pointerdown',e=>{sid=e.pointerId;stick.setPointerCapture(sid)});stick.addEventListener('pointermove',e=>{if(sid!==e.pointerId)return;let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy)||1,m=Math.min(38,len);dx=dx/len*m;dy=dy/len*m;knob.style.transform=`translate(${dx}px,${dy}px)`;keys.w=dy< -10;keys.s=dy>10;keys.a=dx< -10;keys.d=dx>10});stick.addEventListener('pointerup',()=>{sid=null;knob.style.transform='';keys.w=keys.s=keys.a=keys.d=false});document.getElementById('attack').onclick=attack;document.getElementById('catch').onclick=catchPal;document.getElementById('jump').onclick=()=>{pl.y=1.5;setTimeout(()=>pl.y=0,350)};
+</script></body></html>
